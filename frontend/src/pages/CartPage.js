@@ -1,13 +1,80 @@
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { clearCart, removeFromCart, incrementQty, decrementQty } from '../redux/cartSlice';
+import '../styles/CartPage.css';
+
 const CartPage = () => {
-  const { cartItems, clearCart, reduceQuantities } = useContext(CartContext);
+  const items = useSelector((state) => state.cart.items);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const total = cartItems.reduce((sum, item) => sum + item.price, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
+  const shipping = items.length > 0 ? 49 : 0;
+  const discount = subtotal > 3000 ? 200 : 0;
+  const total = Math.max(subtotal + shipping - discount, 0);
 
-  const handleOrder = () => {
-    reduceQuantities();  // ✅ reduce quantity
-    clearCart();
-    alert('✅ Order placed successfully!');
+  const handlePlaceOrder = () => {
+    if (items.length === 0) {
+      alert('Your cart is empty.');
+      return;
+    }
+    navigate('/order', { state: { cart: items } });
   };
 
-  
+  return (
+    <div className="cart-page">
+      <h2>Your Cart</h2>
+      {items.length === 0 ? (
+        <p>Your cart is empty.</p>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-items">
+            {items.map((item) => (
+              <div className="cart-item" key={item.id}>
+                <img src={item.image} alt={item.name} />
+                <div className="item-info">
+                  <h4>{item.name}</h4>
+                  <p className="offer">{item.offer}</p>
+                  <div className="qty-row">
+                    <button className="qty-btn" onClick={() => dispatch(decrementQty(item.id))}>-</button>
+                    <span className="qty-value">{item.qty || 1}</span>
+                    <button className="qty-btn" onClick={() => dispatch(incrementQty(item.id))}>+</button>
+                  </div>
+                  <div className="price-row">
+                    <span className="price">₹{item.price * (item.qty || 1)}</span>
+                    <button className="remove-btn" onClick={() => dispatch(removeFromCart(item.id))}>Remove</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <aside className="cart-summary">
+            <h3>Price Details</h3>
+            <div className="summary-row">
+              <span>Subtotal ({items.reduce((n, it) => n + (it.qty || 1), 0)} items)</span>
+              <span>₹{subtotal}</span>
+            </div>
+            <div className="summary-row">
+              <span>Shipping</span>
+              <span>{shipping === 0 ? 'Free' : `₹${shipping}`}</span>
+            </div>
+            <div className="summary-row">
+              <span>Discount</span>
+              <span className="discount">-₹{discount}</span>
+            </div>
+            <div className="summary-total">
+              <span>Total</span>
+              <span>₹{total}</span>
+            </div>
+            <button className="primary-btn" onClick={handlePlaceOrder}>Place Order</button>
+            <button className="secondary-btn" onClick={() => dispatch(clearCart())}>Clear Cart</button>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
 };
+
+export default CartPage;

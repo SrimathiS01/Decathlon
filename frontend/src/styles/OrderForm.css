@@ -1,23 +1,57 @@
 .order-form-container {
-  max-width: 400px;
+  max-width: 1100px;
   margin: 40px auto;
-  background: #ffffff;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: transparent;
+  padding: 0 16px;
 }
 
 .order-form-container h2 {
   text-align: center;
   color: #004080;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
+
+.order-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.summary {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.order-summary { list-style: none; padding: 0; margin: 12px 0; }
+.order-summary li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; }
+.order-summary li img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.title-row { display: flex; justify-content: space-between; gap: 10px; }
+.line-total { font-weight: 700; }
+.qty-controls { display: inline-flex; align-items: center; gap: 6px; }
+.qty-btn { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #ddd; background: #f8f8f8; cursor: pointer; }
+.qty-value { min-width: 18px; text-align: center; font-weight: 600; }
+
+.totals { margin-top: 12px; }
+.totals .row { display: flex; justify-content: space-between; margin: 6px 0; }
+.totals .total { font-weight: 800; margin-top: 8px; }
+.discount { color: #108910; }
+
+.order-form {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.order-form h3 { margin-top: 0; }
 
 .order-form input,
 .order-form select {
   width: 100%;
   padding: 10px;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
   font-size: 1rem;
