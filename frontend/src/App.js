@@ -31,6 +31,9 @@ import OrdersPage from './pages/OrdersPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import HelpPage from './pages/HelpPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminDashboard from './pages/AdminDashboard';
+import ProductDetailPage from './pages/ProductDetailPage';
 
 function App() {
   return (
@@ -41,6 +44,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/products/:category" element={<ProductsPage />} />
+        <Route path="/product/:productId" element={<ProductDetailPage />} />
         <Route path="/order" element={<OrderForm />} /> {/* ✅ New Route */}
         <Route path="/cart" element={<CartPage />} />
         <Route path="/search" element={<SearchResults />} />
@@ -49,6 +53,8 @@ function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
       </Routes>
       <SiteFooter />
     </>

@@ -54,6 +54,18 @@
   text-decoration: none;
 }
 
+.admin-link {
+  background: #dc3545;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+
+.admin-link:hover {
+  background: #c82333;
+}
+
 /* Footer */
 .site-footer {
   background: #0b3a69;

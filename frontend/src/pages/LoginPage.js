@@ -14,7 +14,7 @@ function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await API.post('/auth/login', form);
+      const res = await API.post('/api/auth/login', form);
       localStorage.setItem('token', res.data.token);
       // alert('Login successful');
       navigate('/home');
@@ -46,6 +46,7 @@ function LoginPage() {
           />
           <button type="submit">Login</button>
           <p>Don't have an account? <Link to="/">Register Here</Link></p>
+          <p>Admin? <Link to="/admin/login">Admin Login</Link></p>
         </form>
       </div>
     </div>

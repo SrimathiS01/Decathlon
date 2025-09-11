@@ -73,3 +73,22 @@
 .order-form button:hover {
   background-color: #0066cc;
 }
+
+/* Validation styles */
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.error-text {
+  color: #cc0000;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+.invalid {
+  border-color: #cc0000 !important;
+  background: #fff5f5;
+}

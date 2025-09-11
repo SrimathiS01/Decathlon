@@ -42,6 +42,7 @@
 }
 
 .item-info h4 { margin: 0 0 4px; }
+.item-info .item-size { color: #004080; font-weight: 500; margin: 0 0 4px; font-size: 0.9rem; }
 .item-info .offer { color: #108910; font-weight: 600; margin: 0 0 6px; }
 .qty-row { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; }
 .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #ddd; background: #f8f8f8; cursor: pointer; }

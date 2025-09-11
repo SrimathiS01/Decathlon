@@ -24,12 +24,57 @@ const OrderForm = () => {
     pincode: '',
     payment: 'COD',
   });
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  const validate = () => {
+    const next = {};
+    if (!formData.name || formData.name.trim().length < 3) next.name = 'Enter your full name (min 3 characters).';
+    if (!formData.address || formData.address.trim().length < 10) next.address = 'Enter a valid address (min 10 characters).';
+    if (!formData.city || formData.city.trim().length < 2) next.city = 'Enter a valid city.';
+    if (!/^[1-9][0-9]{5}$/.test(String(formData.pincode || ''))) next.pincode = 'Enter a valid 6-digit pincode.';
+    return next;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      alert('Please fix the highlighted shipping details.');
+      return;
+    }
+    // Stock validation before placing order
+    const overLimit = items.find((it) => {
+      const productData = allProducts.find(p => p.id === it.id);
+      let availableStock;
+      
+      // Check stock based on size or general quantity
+      if (it.selectedSize && productData && productData.sizeStock) {
+        availableStock = productData.sizeStock[it.selectedSize];
+      } else {
+        availableStock = it.quantity || 0;
+      }
+      
+      return (it.qty || 1) > availableStock;
+    });
+    
+    if (overLimit) {
+      const productData = allProducts.find(p => p.id === overLimit.id);
+      let availableStock;
+      
+      if (overLimit.selectedSize && productData && productData.sizeStock) {
+        availableStock = productData.sizeStock[overLimit.selectedSize];
+      } else {
+        availableStock = overLimit.quantity || 0;
+      }
+      
+      alert(`Requested quantity for "${overLimit.name}${overLimit.selectedSize ? ` (Size: ${overLimit.selectedSize})` : ''}" is ${overLimit.qty}, but only ${availableStock} in stock.`);
+      return;
+    }
+
     const productList = items.map((item) => `${item.name} x ${item.qty}`).join(', ');
     const order = {
       id: Date.now().toString(),
@@ -58,7 +103,26 @@ const OrderForm = () => {
   const total = Math.max(subtotal + shipping - discount, 0);
 
   const incrementQty = (id) => {
-    setItems((prev) => prev.map((it) => (String(it.id) === String(id) ? { ...it, qty: (it.qty || 1) + 1 } : it)));
+    setItems((prev) => prev.map((it) => {
+      if (String(it.id) !== String(id)) return it;
+      
+      const productData = allProducts.find(p => p.id === it.id);
+      let availableStock;
+      
+      // Check stock based on size or general quantity
+      if (it.selectedSize && productData && productData.sizeStock) {
+        availableStock = productData.sizeStock[it.selectedSize];
+      } else {
+        availableStock = it.quantity || 0;
+      }
+      
+      const nextQty = (it.qty || 1) + 1;
+      if (nextQty > availableStock) {
+        alert(`Only ${availableStock} item(s) of "${it.name}${it.selectedSize ? ` (Size: ${it.selectedSize})` : ''}" are in stock.`);
+        return it;
+      }
+      return { ...it, qty: nextQty };
+    }));
   };
 
   const decrementQty = (id) => {
@@ -90,6 +154,7 @@ const OrderForm = () => {
                     </span>
                   </div>
                   <div className="line-total">₹{item.price * (item.qty || 1)}</div>
+                  <div className="stock-note">In stock: {item.quantity || 0}</div>
                 </div>
               </li>
             ))}
@@ -104,10 +169,26 @@ const OrderForm = () => {
 
         <form onSubmit={handleSubmit} className="order-form">
           <h3>Shipping Details</h3>
-          <input name="name" placeholder="Full Name" required onChange={handleChange} />
-          <input name="address" placeholder="Address" required onChange={handleChange} />
-          <input name="city" placeholder="City" required onChange={handleChange} />
-          <input name="pincode" placeholder="Pincode" required onChange={handleChange} />
+          <div className="field">
+            <label htmlFor="name">Full Name</label>
+            <input id="name" name="name" placeholder="e.g., John Doe" className={errors.name ? 'invalid' : ''} onChange={handleChange} />
+            {errors.name && <div className="error-text">{errors.name}</div>}
+          </div>
+          <div className="field">
+            <label htmlFor="address">Address</label>
+            <input id="address" name="address" placeholder="Street, Area, Landmark" className={errors.address ? 'invalid' : ''} onChange={handleChange} />
+            {errors.address && <div className="error-text">{errors.address}</div>}
+          </div>
+          <div className="field">
+            <label htmlFor="city">City</label>
+            <input id="city" name="city" placeholder="City" className={errors.city ? 'invalid' : ''} onChange={handleChange} />
+            {errors.city && <div className="error-text">{errors.city}</div>}
+          </div>
+          <div className="field">
+            <label htmlFor="pincode">Pincode</label>
+            <input id="pincode" name="pincode" placeholder="6-digit pincode" className={errors.pincode ? 'invalid' : ''} onChange={handleChange} />
+            {errors.pincode && <div className="error-text">{errors.pincode}</div>}
+          </div>
 
           <h3>Payment</h3>
           <select name="payment" onChange={handleChange}>

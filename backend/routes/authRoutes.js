@@ -30,6 +30,8 @@ router.post('/signup', async (req, res) => {
   }
 });
 
+const jwt = require('jsonwebtoken');
+
 // Login Route
 router.post('/login', async (req, res) => {
   try {
@@ -43,9 +45,42 @@ router.post('/login', async (req, res) => {
     if (!isMatch)
       return res.status(401).json({ message: 'Invalid credentials' });
 
-    res.status(200).json({ message: 'Login successful' });
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+      expiresIn: '1d',
+    });
+
+    res.status(200).json({ message: 'Login successful', token });
   } catch (err) {
     res.status(500).json({ message: 'Login failed', error: err.message });
+  }
+});
+
+// Admin Login Route
+router.post('/admin/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // For simplicity, admin users are identified by a specific email or role
+    // You can enhance this by adding a role field in the User model
+    if (email !== process.env.ADMIN_EMAIL) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user)
+      return res.status(400).json({ message: 'Admin user not found' });
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch)
+      return res.status(401).json({ message: 'Invalid admin credentials' });
+
+    const token = jwt.sign({ id: user._id, email: user.email, role: 'admin' }, process.env.JWT_SECRET, {
+      expiresIn: '1d',
+    });
+
+    res.status(200).json({ message: 'Admin login successful', token });
+  } catch (err) {
+    res.status(500).json({ message: 'Admin login failed', error: err.message });
   }
 });
 

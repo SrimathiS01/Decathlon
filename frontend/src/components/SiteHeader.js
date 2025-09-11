@@ -35,6 +35,7 @@ const SiteHeader = () => {
           <Link to="/orders" className="auth-link">Orders</Link>
           <Link to="/login" className="auth-link">Login</Link>
           <Link to="/" className="auth-link">Register</Link>
+        
         </div>
       </div>
     </header>

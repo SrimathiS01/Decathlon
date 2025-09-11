@@ -2,6 +2,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { clearCart, removeFromCart, incrementQty, decrementQty } from '../redux/cartSlice';
+import { allProducts } from '../data/products';
 import '../styles/CartPage.css';
 
 const CartPage = () => {
@@ -22,6 +23,25 @@ const CartPage = () => {
     navigate('/order', { state: { cart: items } });
   };
 
+  const tryIncrement = (item) => {
+    const productData = allProducts.find(p => p.id === item.id);
+    let availableStock;
+    
+    // Check stock based on size or general quantity
+    if (item.selectedSize && productData && productData.sizeStock) {
+      availableStock = productData.sizeStock[item.selectedSize];
+    } else {
+      availableStock = item.quantity || 0;
+    }
+    
+    const nextQty = (item.qty || 1) + 1;
+    if (nextQty > availableStock) {
+      alert(`Only ${availableStock} item(s) of "${item.name}${item.selectedSize ? ` (Size: ${item.selectedSize})` : ''}" are in stock.`);
+      return;
+    }
+    dispatch(incrementQty({ id: item.id, selectedSize: item.selectedSize }));
+  };
+
   return (
     <div className="cart-page">
       <h2>Your Cart</h2>
@@ -30,21 +50,25 @@ const CartPage = () => {
       ) : (
         <div className="cart-layout">
           <div className="cart-items">
-            {items.map((item) => (
-              <div className="cart-item" key={item.id}>
+            {items.map((item, index) => (
+              <div className="cart-item" key={`${item.id}-${item.selectedSize || 'no-size'}-${index}`}>
                 <img src={item.image} alt={item.name} />
                 <div className="item-info">
                   <h4>{item.name}</h4>
+                  {item.selectedSize && (
+                    <p className="item-size">Size: {item.selectedSize}</p>
+                  )}
                   <p className="offer">{item.offer}</p>
                   <div className="qty-row">
-                    <button className="qty-btn" onClick={() => dispatch(decrementQty(item.id))}>-</button>
+                    <button className="qty-btn" onClick={() => dispatch(decrementQty({ id: item.id, selectedSize: item.selectedSize }))}>-</button>
                     <span className="qty-value">{item.qty || 1}</span>
-                    <button className="qty-btn" onClick={() => dispatch(incrementQty(item.id))}>+</button>
+                    <button className="qty-btn" onClick={() => tryIncrement(item)}>+</button>
                   </div>
                   <div className="price-row">
                     <span className="price">₹{item.price * (item.qty || 1)}</span>
-                    <button className="remove-btn" onClick={() => dispatch(removeFromCart(item.id))}>Remove</button>
+                    <button className="remove-btn" onClick={() => dispatch(removeFromCart({ id: item.id, selectedSize: item.selectedSize }))}>Remove</button>
                   </div>
+                  <div className="stock-note">In stock: {item.quantity || 0}</div>
                 </div>
               </div>
             ))}

@@ -1,22 +1,3 @@
-// import React from 'react';
-
-// const HelpPage = () => {
-//   return (
-//     <div style={{ maxWidth: '900px', margin: '32px auto', padding: '0 16px' }}>
-//       <h2>Help & FAQs</h2>
-//       <h4 style={{ marginTop: 12 }}>How do I track my order?</h4>
-//       <p>Go to Orders, select your order, and view the latest status.</p>
-//       <h4 style={{ marginTop: 12 }}>What is your return policy?</h4>
-//       <p>Returns accepted within 14 days for unused products in original packaging.</p>
-//       <h4 style={{ marginTop: 12 }}>How do I contact support?</h4>
-//       <p>See our Contact page for email and phone details.</p>
-//     </div>
-//   );
-// };
-
-// export default HelpPage;
-
-
 import React, { useState } from "react";
 import { Search, ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 
