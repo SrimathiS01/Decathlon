@@ -14,7 +14,7 @@ const SiteHeader = () => {
         <div className="brand" onClick={() => navigate('/home')}>SPORTS WORLD</div>
         <nav className="main-nav">
           <Link to="/home">Home</Link>
-          <Link to="/about">About</Link>
+         
           <Link to="/products/sports-dress">Sports Dress</Link>
           <Link to="/products/shoes">Shoes</Link>
           <Link to="/products/water-bottle">Water Bottles</Link>

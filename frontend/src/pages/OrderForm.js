@@ -3,7 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { addOrder } from '../redux/ordersSlice';
 import { clearCart } from '../redux/cartSlice';
+import { allProducts } from '../data/products';
 import '../styles/OrderForm.css';
+import '../styles/UpiPayment.css';
+import MessageBar from '../components/MessageBar';
 
 const OrderForm = () => {
   const { state } = useLocation();
@@ -25,9 +28,36 @@ const OrderForm = () => {
     payment: 'COD',
   });
   const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
+  const [selectedUpiApp, setSelectedUpiApp] = useState('');
+  const [showQrCode, setShowQrCode] = useState(false);
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (e.target.name === 'payment' && e.target.value !== 'UPI') {
+      setSelectedUpiApp('');
+      setShowQrCode(false);
+    }
+  };
+
+  const handleUpiAppSelect = (app) => {
+    setSelectedUpiApp(app);
+    setShowQrCode(true);
+  };
+
+  const generateUpiUrl = () => {
+    const upiId = 'srimathis919@okaxis'; // Your original UPI ID
+    const amount = total;
+    const note = `Payment for Decathlon Order #${Date.now()}`;
+    
+    return `upi://pay?pa=${upiId}&am=${amount}&tn=${encodeURIComponent(note)}&mc=0000&tr=TXN${Date.now()}`;
+  };
+
+  const generateQrCodeUrl = () => {
+    const upiUrl = generateUpiUrl();
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+  };
 
   const validate = () => {
     const next = {};
@@ -43,7 +73,8 @@ const OrderForm = () => {
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      alert('Please fix the highlighted shipping details.');
+      setMessage('Please fix the highlighted shipping details.');
+      setMessageType('error');
       return;
     }
     // Stock validation before placing order
@@ -62,16 +93,9 @@ const OrderForm = () => {
     });
     
     if (overLimit) {
-      const productData = allProducts.find(p => p.id === overLimit.id);
-      let availableStock;
-      
-      if (overLimit.selectedSize && productData && productData.sizeStock) {
-        availableStock = productData.sizeStock[overLimit.selectedSize];
-      } else {
-        availableStock = overLimit.quantity || 0;
-      }
-      
-      alert(`Requested quantity for "${overLimit.name}${overLimit.selectedSize ? ` (Size: ${overLimit.selectedSize})` : ''}" is ${overLimit.qty}, but only ${availableStock} in stock.`);
+      // Do not reveal stock numbers to the user
+      setMessage(`Selected quantity for "${overLimit.name}${overLimit.selectedSize ? ` (Size: ${overLimit.selectedSize})` : ''}" exceeds availability. Reduce quantity to continue.`);
+      setMessageType('error');
       return;
     }
 
@@ -88,8 +112,13 @@ const OrderForm = () => {
     };
     dispatch(addOrder(order));
     dispatch(clearCart());
-    alert(`Order placed for: ${productList}\nShip to: ${formData.address}`);
-    navigate('/order-success');
+    setMessage(`Order placed for: ${productList}\nShip to: ${formData.address}`);
+    setMessageType('success');
+    // Remove alert and navigate after showing message
+    setTimeout(() => {
+      setMessage('');
+      navigate('/order-success');
+    }, 4000);
   };
 
   if (items.length === 0) return <p>No products selected for order.</p>;
@@ -118,7 +147,9 @@ const OrderForm = () => {
       
       const nextQty = (it.qty || 1) + 1;
       if (nextQty > availableStock) {
-        alert(`Only ${availableStock} item(s) of "${it.name}${it.selectedSize ? ` (Size: ${it.selectedSize})` : ''}" are in stock.`);
+        // Do not show precise stock counts
+        setMessage(`Selected quantity for "${it.name}${it.selectedSize ? ` (Size: ${it.selectedSize})` : ''}" exceeds availability.`);
+        setMessageType('warning');
         return it;
       }
       return { ...it, qty: nextQty };
@@ -136,7 +167,6 @@ const OrderForm = () => {
 
   return (
     <div className="order-form-container">
-      <h2>Place Order</h2>
       <div className="order-layout">
         <aside className="summary">
           <h3>Order Summary ({items.reduce((n, it) => n + (it.qty || 1), 0)} items)</h3>
@@ -154,7 +184,6 @@ const OrderForm = () => {
                     </span>
                   </div>
                   <div className="line-total">₹{item.price * (item.qty || 1)}</div>
-                  <div className="stock-note">In stock: {item.quantity || 0}</div>
                 </div>
               </li>
             ))}
@@ -194,11 +223,55 @@ const OrderForm = () => {
           <select name="payment" onChange={handleChange}>
             <option value="COD">Cash on Delivery</option>
             <option value="UPI">UPI</option>
-            <option value="Card">Credit/Debit Card</option>
           </select>
+
+          {formData.payment === 'UPI' && (
+            <div className="upi-payment-section">
+              <h4>Select UPI App</h4>
+              <div className="upi-apps">
+                <button 
+                  type="button" 
+                  className={`upi-app-btn ${selectedUpiApp === 'gpay' ? 'selected' : ''}`}
+                  onClick={() => handleUpiAppSelect('gpay')}
+                >
+                  <img src="https://developers.google.com/pay/api/images/brand-guidelines/google-pay-mark.png" alt="GPay" width="40" height="40" />
+                  GPay
+                </button>
+                <button 
+                  type="button" 
+                  className={`upi-app-btn ${selectedUpiApp === 'phonepe' ? 'selected' : ''}`}
+                  onClick={() => handleUpiAppSelect('phonepe')}
+                >
+                  <img src="https://logos-world.net/wp-content/uploads/2022/02/PhonePe-Logo.png" alt="PhonePe" width="40" height="40" />
+                  PhonePe
+                </button>
+              </div>
+
+              {showQrCode && selectedUpiApp && (
+                <div className="qr-code-section">
+                  <h4>Scan QR Code to Pay ₹{total}</h4>
+                  <div className="qr-code-container">
+                    <img 
+                      src={generateQrCodeUrl()} 
+                      alt="UPI Payment QR Code"
+                      className="qr-code"
+                    />
+                    <p>Scan this QR code with any UPI app to complete payment</p>
+                    <div className="payment-details">
+                      <p><strong>Amount:</strong> ₹{total}</p>
+                      <p><strong>UPI ID:</strong> srimathis919@okaxis</p>
+                      <p><strong>Merchant:</strong> Srimathi - Decathlon Store</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <button type="submit">Confirm Order (₹{total})</button>
         </form>
       </div>
+      <MessageBar message={message} type={messageType} onClose={() => setMessage('')} />
     </div>
   );
 };

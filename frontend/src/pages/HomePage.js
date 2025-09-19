@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './HomePage.css';
 import { allProducts } from '../data/products';
+import ImageSlider from '../components/ImageSlider';
 
 // Fixed category images
 const categoryImages = {
@@ -22,8 +23,42 @@ const categoryImages = {
 };
 
 const HomePage = () => {
+  // Slider data
+  const sliderData = [
+    {
+      image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Premium Sports Equipment",
+      description: "Discover our latest collection of high-quality sports gear",
+    
+    },
+    {
+      image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8c2hvZXxlbnwwfHwwfHx8MA%3D%3D",
+      title: "Athletic Footwear",
+      description: "Step up your game with our premium shoe collection",
+      buttonText: "Explore Shoes",
+      buttonLink: "/products/shoes"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1517438476312-10d79c077509?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Sports Apparel",
+      description: "Comfortable and stylish sportswear for every activity",
+      buttonText: "View Collection",
+      buttonLink: "/products/sports-dress"
+    },
+    {
+      image: "https://static.vecteezy.com/system/resources/previews/060/508/480/non_2x/a-blurred-view-of-a-gym-with-weights-and-fitness-equipment-in-a-modern-setting-photo.jpeg",
+      title: "Fitness Accessories",
+      description: "Complete your workout with our range of accessories",
+      buttonText: "Shop Accessories",
+      buttonLink: "/products/water-bottle"
+    }
+  ];
+
   return (
     <div className="homepage">
+      {/* Image Slider */}
+      <ImageSlider slides={sliderData} autoPlay={true} autoPlayInterval={5000} />
+
       {/* Hero Section */}
       <section className="homepage-hero">
         <div className="hero-content">
@@ -37,6 +72,7 @@ const HomePage = () => {
       </section>
 
       {/* Category Section */}
+      <h2 className="categories-title">Shop by Category</h2>
       <div className="categories">
         {Array.from(
           allProducts.reduce((map, p) => {

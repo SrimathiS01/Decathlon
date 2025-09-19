@@ -30,6 +30,8 @@ function AdminLoginPage() {
         navigate("/admin/dashboard");
       }
     } catch (err) {
+      console.error("Admin login error:", err);
+      console.error("Error response:", err.response);
       setError(err.response?.data?.message || "Admin login failed. Please try again.");
     } finally {
       setLoading(false);

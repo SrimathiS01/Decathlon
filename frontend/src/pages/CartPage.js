@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { clearCart, removeFromCart, incrementQty, decrementQty } from '../redux/cartSlice';
 import { allProducts } from '../data/products';
 import '../styles/CartPage.css';
+import MessageBar from '../components/MessageBar';
 
 const CartPage = () => {
   const items = useSelector((state) => state.cart.items);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [message, setMessage] = useState('');
 
   const subtotal = items.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
   const shipping = items.length > 0 ? 49 : 0;
@@ -17,7 +19,7 @@ const CartPage = () => {
 
   const handlePlaceOrder = () => {
     if (items.length === 0) {
-      alert('Your cart is empty.');
+      setMessage('Your cart is empty.');
       return;
     }
     navigate('/order', { state: { cart: items } });
@@ -36,7 +38,7 @@ const CartPage = () => {
     
     const nextQty = (item.qty || 1) + 1;
     if (nextQty > availableStock) {
-      alert(`Only ${availableStock} item(s) of "${item.name}${item.selectedSize ? ` (Size: ${item.selectedSize})` : ''}" are in stock.`);
+      setMessage(`Only ${availableStock} item(s) of "${item.name}${item.selectedSize ? ` (Size: ${item.selectedSize})` : ''}" are in stock.`);
       return;
     }
     dispatch(incrementQty({ id: item.id, selectedSize: item.selectedSize }));
@@ -68,7 +70,7 @@ const CartPage = () => {
                     <span className="price">₹{item.price * (item.qty || 1)}</span>
                     <button className="remove-btn" onClick={() => dispatch(removeFromCart({ id: item.id, selectedSize: item.selectedSize }))}>Remove</button>
                   </div>
-                  <div className="stock-note">In stock: {item.quantity || 0}</div>
+                  {/* <div className="stock-note">In stock: {item.quantity || 0}</div> */}
                 </div>
               </div>
             ))}
@@ -97,6 +99,7 @@ const CartPage = () => {
           </aside>
         </div>
       )}
+      <MessageBar message={message} onClose={() => setMessage('')} />
     </div>
   );
 };

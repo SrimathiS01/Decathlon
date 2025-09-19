@@ -34,6 +34,10 @@ import HelpPage from './pages/HelpPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboard from './pages/AdminDashboard';
 import ProductDetailPage from './pages/ProductDetailPage';
+import ManageItems from './pages/ManageItems';
+import StockView from './pages/StockView';
+import AdminOrdersPage from './pages/AdminOrdersPage';
+import AdminUsersPage from './pages/AdminUsersPage';
 
 function App() {
   return (
@@ -55,6 +59,11 @@ function App() {
         <Route path="/help" element={<HelpPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        {/* Admin management routes for dashboard navigation */}
+        <Route path="/admin/manage-items" element={<ManageItems />} />
+        <Route path="/admin/stock" element={<StockView />} />
+        <Route path="/admin/orders" element={<AdminOrdersPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
       </Routes>
       <SiteFooter />
     </>
